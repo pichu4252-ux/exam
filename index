@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학점 계산기 (기말고사 목표 점수)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #212529;
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --border-color: #e5e7eb;
+            --info-bg: #f3f4f6;
+            --success-color: #16a34a;
+        }
+
+        body {
+            font-family: 'Gowun Batang', serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .guide-box {
+            background-color: var(--info-bg);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            color: #4b5563;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Gowun Batang', serif;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Gowun Batang', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            display: none;
+        }
+
+        .result-box h3 {
+            margin-top: 0;
+            color: var(--success-color);
+            font-weight: 700;
+        }
+
+        .result-item {
+            margin: 8px 0;
+            font-size: 1.05rem;
+        }
+        
+        .highlight {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>기말고사 목표 점수 계산기</h2>
+    
+    <div class="guide-box">
+        💡 <b>안내:</b> 중간고사나 수행평가를 반영하지 않는(안 보는) 경우, 반영 비율이나 만점을 0으로 입력해 주세요.
+    </div>
+
+    <div class="input-group">
+        <div class="input-row">
+            <div>
+                <label for="midScore">중간고사 점수 (100점 만점)</label>
+                <input type="number" id="midScore" min="0" max="100" placeholder="예: 90">
+            </div>
+            <div>
+                <label for="midRatio">중간고사 비율 (%)</label>
+                <input type="number" id="midRatio" min="0" max="100" placeholder="예: 30">
+            </div>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <div class="input-row">
+            <div>
+                <label for="perfScore">수행평가 받은 점수</label>
+                <input type="number" id="perfScore" min="0" placeholder="예: 28">
+            </div>
+            <div>
+                <label for="perfMax">수행평가 만점 기준</label>
+                <input type="number" id="perfMax" min="0" placeholder="예: 30">
+            </div>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label for="finalRatio">기말고사 반영 비율 (%)</label>
+        <input type="number" id="finalRatio" min="0" max="100" placeholder="예: 40">
+    </div>
+
+    <button onclick="calculateScore()">목표 점수 계산하기</button>
+
+    <div id="result" class="result-box"></div>
+</div>
+
+<script>
+function calculateScore() {
+    // 입력값 가져오기 (값이 없으면 0 처리)
+    const midScore = parseFloat(document.getElementById('midScore').value) || 0;
+    const midRatio = parseFloat(document.getElementById('midRatio').value) || 0;
+    
+    const perfScore = parseFloat(document.getElementById('perfScore').value) || 0;
+    const perfMax = parseFloat(document.getElementById('perfMax').value) || 0;
+    
+    const finalRatio = parseFloat(document.getElementById('finalRatio').value) || 0;
+
+    // 현재까지 확보한 점수 계산
+    // 1. 중간고사 환산 (100점 만점 기준 비율 적용)
+    const midConverted = midRatio > 0 ? (midScore / 100) * midRatio : 0;
+    
+    // 2. 수행평가 환산 (보내주신 예시대로 만점 점수가 그대로 반영 비율이 됨)
+    // 단, 만점이 0인 경우는 수행평가 미반영으로 처리
+    const perfConverted = perfMax > 0 ? (perfScore / perfMax) * perfMax : 0; 
+    
+    const currentTotal = midConverted + perfConverted;
+
+    // 등급컷 기준 정의
+    const cuts = [
+        { grade: 'A', score: 90 },
+        { grade: 'B', score: 80 },
+        { grade: 'C', score: 70 },
+        { grade: 'D', score: 60 }
+    ];
+
+    let resultHtml = `<h3>계산 결과</h3>`;
+    resultHtml += `<p class="result-item">현재까지 확보한 점수: <span class="highlight">${currentTotal.toFixed(2)}점</span> (중간 ${midConverted.toFixed(2)} + 수행 ${perfConverted.toFixed(2)})</p><hr style="border: 0; border-top: 1px solid var(--border-color); margin: 15px 0;">`;
+
+    if (finalRatio === 0) {
+        resultHtml += `<p class="result-item" style="color: red;">기말고사 반영 비율이 0%여서 기말고사 점수를 계산할 수 없습니다.</p>`;
+        showResult(resultHtml);
+        return;
+    }
+
+    let achievedAny = false;
+
+    // 각 등급별로 필요한 기말고사 점수 계산
+    cuts.forEach(item => {
+        const needed = item.score - currentTotal;
+        // 기말 만점(finalRatio) 기준으로 필요한 원점수(100점 만점 기준) 계산
+        // (기말원점수 / 100) * finalRatio >= needed  =>  기말원점수 >= (needed / finalRatio) * 100
+        const requiredFinal = (needed / finalRatio) * 100;
+
+        if (requiredFinal <= 0) {
+            // 이미 기말을 안 봐도 해당 등급 확보인 경우
+            resultHtml += `<p class="result-item">✨ <b>${item.grade}등급</b>: 기말고사를 안 봐도(0점 받아도) 획득 가능!</p>`;
+            achievedAny = true;
+        } else if (requiredFinal <= 100) {
+            // 0점 ~ 100점 사이 현실적으로 가능한 점수일 때
+            resultHtml += `<p class="result-item">▪️ <b>${item.grade}등급</b>: 기말고사 <span class="highlight">${requiredFinal.toFixed(1)}점</span> 이상</p>`;
+            achievedAny = true;
+        } else {
+            // 100점을 맞아도 불가능한 경우
+            resultHtml += `<p class="result-item" style="color: #9ca3af;">❌ <b>${item.grade}등급</b>: 기말 100점을 맞아도 불가능</p>`;
+        }
+    });
+
+    // 모든 등급이 100점을 넘어도 불가능하면 E등급 안내
+    if (!achievedAny) {
+        resultHtml += `<p class="result-item" style="color: #dc2626;">❗ 현재 점수로는 D등급 이상 획득이 불가능하여 최종 <b>E등급</b>이 예상됩니다.</p>`;
+    }
+
+    showResult(resultHtml);
+}
+
+function showResult(html) {
+    const resultBox = document.getElementById('result');
+    resultBox.innerHTML = html;
+    resultBox.style.display = 'block';
+}
+</script>
+
+</body>
+</html>
